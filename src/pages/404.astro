@@ -1,0 +1,13 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../config";
+---
+
+<BaseLayout title={`Page not found — ${site.name}`} description="The requested page could not be found.">
+  <main class="not-found" id="main-content">
+    <p class="eyebrow">ERROR / 404</p>
+    <h1>Wrong shortcut.</h1>
+    <p>This page is not in the catalog. The tools are still right where you left them.</p>
+    <a class="primary-button" href="/">Back to all tools<span aria-hidden="true">→</span></a>
+  </main>
+</BaseLayout>

@@ -1,0 +1,43 @@
+stages:
+  - verify
+  - deploy
+
+lint-build:
+  stage: verify
+  image: oven/bun:1.4.5
+  variables:
+    BUN_INSTALL_CACHE_DIR: .bun-cache
+  cache:
+    key:
+      files:
+        - bun.lock
+    paths:
+      - .bun-cache/
+  before_script:
+    - bun install --frozen-lockfile
+  script:
+    - bun run lint
+    - bun run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 day
+
+pages:
+  stage: deploy
+  image: alpine:3.23
+  needs:
+    - lint-build
+  script:
+    - test -f dist/index.html
+    - test -f dist/CNAME
+    - mv public source-public
+    - mv dist public
+  artifacts:
+    paths:
+      - public/
+  environment:
+    name: production
+    url: https://tools.goclever.in
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Astro and production builds
+.astro/
+dist/
+
+# Test output
+playwright-report/
+test-results/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Logs and editor files
+*.log
+.DS_Store

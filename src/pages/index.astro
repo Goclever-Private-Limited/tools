@@ -1,0 +1,171 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../config";
+import { tools } from "../data/tools";
+
+const categories = [...new Set(tools.map((tool) => tool.category))];
+const featured = tools.filter((tool) => tool.featured).slice(0, 3);
+---
+
+<BaseLayout>
+  <main id="main-content">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>{site.eyebrow}</p>
+        <h1 id="hero-title">{site.heroLineOne}<br /><span>{site.heroLineTwo}</span></h1>
+        <p class="hero-description">{site.heroDescription}</p>
+        <div class="hero-actions">
+          <a class="primary-button" href="#catalog">Explore the catalog<span aria-hidden="true">↓</span></a>
+          <span class="hero-note">Free to browse. No account needed.</span>
+        </div>
+      </div>
+      <aside class="hero-panel" aria-label="Featured tools">
+        <div class="panel-heading">
+          <span>CURATED / USEFUL</span>
+          <span class="panel-live"><span class="status-dot" aria-hidden="true"></span>READY</span>
+        </div>
+        <div class="hero-stat">
+          <strong>{String(tools.length).padStart(2, "0")}</strong>
+          <p>handpicked destinations.<br />One shortcut away.</p>
+        </div>
+        <div class="quick-list">
+          {
+            featured.map((tool, index) => (
+              <a href={tool.url} target="_blank" rel="noopener noreferrer external">
+                <span class="quick-index">0{index + 1}</span>
+                <span>{tool.name}</span>
+                <span class="quick-arrow" aria-hidden="true">↗</span>
+              </a>
+            ))
+          }
+        </div>
+        <p class="panel-footnote">REVIEWED FOR UTILITY, FRICTION & PRIVACY</p>
+      </aside>
+    </section>
+
+    <section class="catalog-section" id="catalog" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">THE CATALOG</p>
+          <h2 id="catalog-title">Find your next shortcut.</h2>
+        </div>
+        <p>Search by task, filter by category, or save the tools you keep coming back to.</p>
+      </div>
+
+      <div class="catalog-controls">
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+          <label class="sr-only" for="tool-search">Search the tool catalog</label>
+          <input
+            id="tool-search"
+            type="search"
+            placeholder="Search tools, tasks, formats…"
+            autocomplete="off"
+            spellcheck="false"
+            data-tool-search
+          />
+          <kbd aria-hidden="true">/</kbd>
+        </div>
+        <button class="favorites-filter" type="button" data-favorites-filter aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></svg>
+          Favorites <span data-favorites-count>0</span>
+        </button>
+      </div>
+
+      <div class="category-scroll" role="group" aria-label="Filter tools by category">
+        <button type="button" data-category-filter="all" aria-pressed="true">All <span>{tools.length}</span></button>
+        {
+          categories.map((category) => (
+            <button type="button" data-category-filter={category} aria-pressed="false">
+              {category} <span>{tools.filter((tool) => tool.category === category).length}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="results-line">
+        <p data-results-status aria-live="polite">Showing all {tools.length} tools</p>
+        <button type="button" data-clear-filters hidden>Clear filters</button>
+      </div>
+
+      <div class="tool-grid" data-tool-grid>
+        {
+          tools.map((tool) => (
+            <article
+              class="tool-card"
+              data-tool-card
+              data-tool-id={tool.id}
+              data-category={tool.category}
+              data-last-verified={tool.lastVerified}
+              data-search={[tool.name, tool.description, tool.category, ...tool.keywords, ...tool.labels].join(" ").toLowerCase()}
+            >
+              <div class="card-topline">
+                <span class="tool-glyph" aria-hidden="true">{tool.glyph}</span>
+                <button
+                  class="favorite-button"
+                  type="button"
+                  data-favorite
+                  data-tool-id={tool.id}
+                  aria-pressed="false"
+                  aria-label={`Save ${tool.name} to favorites`}
+                  title="Save to favorites"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></svg>
+                </button>
+              </div>
+              <p class="tool-category">{tool.category}</p>
+              <h3>{tool.name}</h3>
+              <p class="tool-description">{tool.description}</p>
+              <div class="tool-labels" aria-label="Tool attributes">
+                {tool.labels.map((label) => <span>{label}</span>)}
+              </div>
+              {tool.caution && <p class="tool-caution"><span aria-hidden="true">!</span>{tool.caution}</p>}
+              <div class="card-footer">
+                <a
+                  class="tool-link"
+                  href={tool.url}
+                  target="_blank"
+                  rel="noopener noreferrer external"
+                  aria-label={`Open ${tool.name} in a new tab`}
+                  data-external-link
+                >
+                  Open tool
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+                </a>
+                <span class="external-hint">External</span>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="empty-state" data-empty-state hidden>
+        <span aria-hidden="true">⌕</span>
+        <h3 data-empty-title>No tools found</h3>
+        <p data-empty-description>Try a broader search or clear the current filters.</p>
+        <button class="secondary-button" type="button" data-empty-clear>Clear all filters</button>
+      </div>
+      <noscript><p class="noscript-note">All tools are listed above. Enable JavaScript for search, filters and favorites.</p></noscript>
+    </section>
+
+    <section class="why-section" id="why" aria-labelledby="why-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">WHY CURATED?</p>
+          <h2 id="why-title">Less reinventing.<br />More getting things done.</h2>
+        </div>
+        <p>Good tools already exist. Our job is to find them, explain them and make them easier to reach.</p>
+      </div>
+      <div class="why-grid">
+        <article><span>01</span><h3>Picked for usefulness</h3><p>A focused catalog of tools that solve real problems, not an endless wall of duplicates.</p></article>
+        <article><span>02</span><h3>Honest about trade-offs</h3><p>Free tiers, uploads and local processing are labeled so you know what to expect before clicking.</p></article>
+        <article><span>03</span><h3>Your shortcuts stay yours</h3><p>Favorites live in your browser. There is no Goclever account, profile or cross-site tracking.</p></article>
+      </div>
+      <aside class="privacy-note">
+        <div class="privacy-icon" aria-hidden="true">!</div>
+        <div><h3>A quick privacy check is always worth it.</h3><p>“Runs locally” means the tool processes data in your browser. Other services may upload or temporarily store what you submit. Avoid entering passwords, production tokens, confidential code or sensitive documents into third-party websites.</p></div>
+      </aside>
+    </section>
+  </main>
+  <script src="../scripts/catalog.ts"></script>
+</BaseLayout>
